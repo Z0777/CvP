@@ -1,0 +1,102 @@
+FLUJO 1 · PIPE_CopiarLista — CORRECCIÓN DE URI (comillas simples)
+=====================================================================
+
+PROBLEMA
+La URI se envió como getbytitle(DATASUMMARY1) y debe ser getbytitle('DATASUMMARY1').
+Al armar el campo con texto + rayo + texto, se pierden las comillas simples.
+
+SOLUCIÓN
+Cada URI se escribe completa como UNA sola expresión fx.
+
+CÓMO HACERLO EN CADA ACCIÓN
+1. Abre la acción.
+2. Borra TODO lo que tiene el campo indicado.
+3. Haz clic en el campo -> icono fx -> pega la expresión -> Agregar.
+
+NOTA: '' son DOS comillas simples seguidas (no una comilla doble).
+NOTA: text_1 = entrada "Lista". Revísalo en la ejecución fallida:
+      Manually trigger a flow -> Show raw outputs -> debe decir "text_1": "DATASUMMARY1".
+      Si dice "text", cambia text_1 por text en todas las expresiones.
+
+
+---------------------------------------------------------------------
+1. CamposOrigen
+---------------------------------------------------------------------
+1.1 Campo: URI (fx)
+
+concat('_api/web/lists/getbytitle(''', triggerBody()?['text_1'], ''')/fields?$select=InternalName,Title,TypeAsString,SchemaXml&$filter=Hidden eq false and ReadOnlyField eq false&$top=1000')
+
+
+---------------------------------------------------------------------
+2. BuscarDestino
+---------------------------------------------------------------------
+2.1 Campo: URI (fx)
+
+concat('_api/web/lists?$select=Id&$filter=Title eq ''', triggerBody()?['text_1'], '''')
+
+
+---------------------------------------------------------------------
+3. CrearDestino  (dentro de NoExisteDestino -> Verdadero)
+---------------------------------------------------------------------
+3.1 Campo: URI (texto normal, NO fx)
+
+_api/web/lists
+
+3.2 Campo: Cuerpo (fx)
+
+concat('{"__metadata":{"type":"SP.List"},"BaseTemplate":100,"Title":"', triggerBody()?['text_1'], '"}')
+
+
+---------------------------------------------------------------------
+4. CamposDestino
+---------------------------------------------------------------------
+4.1 Campo: URI (fx)
+
+concat('_api/web/lists/getbytitle(''', triggerBody()?['text_1'], ''')/fields?$select=InternalName&$top=1000')
+
+
+---------------------------------------------------------------------
+5. CrearCampo  (dentro de Para_cada_campo -> FaltaCampo -> Verdadero)
+---------------------------------------------------------------------
+5.1 Campo: URI (fx)
+
+concat('_api/web/lists/getbytitle(''', triggerBody()?['text_1'], ''')/fields/createfieldasxml')
+
+
+---------------------------------------------------------------------
+6. CrearIDOrigen  (dentro de FaltaIDOrigen -> Verdadero)
+---------------------------------------------------------------------
+6.1 Campo: URI (fx)
+
+concat('_api/web/lists/getbytitle(''', triggerBody()?['text_1'], ''')/fields/createfieldasxml')
+
+
+---------------------------------------------------------------------
+7. DestinoTieneDatos
+---------------------------------------------------------------------
+7.1 Campo: URI (fx)
+
+concat('_api/web/lists/getbytitle(''', triggerBody()?['text_1'], ''')/items?$select=Id&$top=1')
+
+
+---------------------------------------------------------------------
+8. CrearItem  (dentro de CopiarPaginas -> Para_cada_item)
+---------------------------------------------------------------------
+8.1 Campo: URI (fx)
+
+concat('_api/web/lists/getbytitle(''', triggerBody()?['text_1'], ''')/items')
+
+
+---------------------------------------------------------------------
+9. LeerPagina
+---------------------------------------------------------------------
+9.1 NO se cambia. Usa la variable vNext, que ya se arma con fx.
+
+
+---------------------------------------------------------------------
+10. VOLVER A EJECUTAR
+---------------------------------------------------------------------
+10.1 Guardar.
+10.2 Probar -> Manualmente -> llena SitioOrigen y Lista -> Ejecutar flujo.
+10.3 No hay que limpiar nada: el flujo falló antes de crear la lista en Proyecto-usuarios.
+10.4 Cuando funcione con DATASUMMARY1, ejecuta igual las otras 8 listas.
