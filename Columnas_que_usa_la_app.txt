@@ -1,0 +1,186 @@
+COLUMNAS QUE USA LA APP · POR LISTA
+=====================================================================
+
+Nombre = nombre INTERNO de la columna (el que usa la app y el flujo).
+Para ver el nombre interno de una columna en SharePoint:
+  ⚙ -> Configuración de la lista -> clic en la columna -> en la barra de direcciones,
+  lo que va después de "Field=" es el nombre interno.
+
+Quién la crea:
+  [F2]      la crea el Flujo 2 si no existe (con el Definiciones_Listas.json NUEVO)
+  [EXISTE]  ya debe existir (viene de procesos01 o del Summary). Si no está, avísame.
+
+Tipos:
+  Texto  = Una línea de texto
+  Nota   = Varias líneas de texto (texto sin formato)
+  Número = Número
+  Fecha  = Fecha y hora (solo fecha)
+  Opción = Elección
+  Sí/No  = Sí/No
+
+
+=====================================================================
+1. PLN_Parametros   (todas [F2])
+=====================================================================
+1.1  Title              Texto      (ya existe siempre)
+1.2  Cultivo            Texto
+1.3  DiasSemillero      Número
+1.4  DiasCiclo          Número
+1.5  DiasVentana        Número
+1.6  Familia            Texto      (Solanaceas / Cucurbits)
+1.7  ColorHex           Texto      (#d35442)
+1.8  Orden              Número
+
+
+=====================================================================
+2. PLN_Config   (todas [F2])
+=====================================================================
+2.1  Title              Texto      (Gracia, Agrupar, Sobre, Ventana, Prox, VentTras, Criterio)
+2.2  Valor              Número
+
+
+=====================================================================
+3. PLN_INVERNADEROS   (todas [F2])
+=====================================================================
+3.1  Codigo             Texto
+3.2  CapacidadPlantas   Número
+3.3  AreaM2             Número
+3.4  CultivosPermitidos Texto      (formato ;Tomato;Pepper;)
+3.5  DisponibleDesde    Fecha
+3.6  PlanPeriodos       Nota
+3.7  Bloque             Texto
+3.8  Tipo               Texto
+3.9  Sitio              Texto      (Salama Station)
+
+
+=====================================================================
+4. PLN_VCR   (todas [F2])
+=====================================================================
+4.1  VCRID              Texto      (indexada)
+4.2  VCRName            Texto
+4.3  CropName           Texto
+4.4  VCRPlants          Número
+4.5  EarliestStartDate  Fecha
+4.6  LatestStartDate    Fecha
+4.7  Estado             Texto      (Pendiente, Asignado, Parcial, Cancelado)
+4.8  Anio               Número     (indexada)
+4.9  SiteName           Texto      (indexada)
+
+
+=====================================================================
+5. PLN_Ciclos   (todas [F2])
+=====================================================================
+5.1  Title              Texto      (= código del lote)
+5.2  Invernadero        Texto
+5.3  Cultivo            Texto
+5.4  FechaTrasplante    Fecha
+5.5  FechaFinCiclo      Fecha
+5.6  FechaLibre         Fecha
+5.7  PlantasLote        Número
+5.8  CapacidadLote      Número
+5.9  Origen             Opción     (Auto, Manual)
+5.10 Anio               Número     (indexada)
+5.11 Sitio              Texto      (indexada)
+5.12 TipoPlan           Texto      (Real, Inicial) (indexada)
+
+
+=====================================================================
+6. PLN_Asignacion   (todas [F2])
+=====================================================================
+6.1  Title              Texto      (= VCRID-Lote)
+6.2  LoteId             Texto
+6.3  VCRID              Texto
+6.4  VCRName            Texto
+6.5  Invernadero        Texto
+6.6  Cultivo            Texto
+6.7  Plantas            Número
+6.8  FechaSiembra       Fecha
+6.9  FechaTrasplante    Fecha
+6.10 FechaFin           Fecha
+6.11 SemanaIni          Número
+6.12 SemanaFin          Número
+6.13 Estado             Opción     (Programado, Atrasado)
+6.14 Origen             Opción     (Auto, Manual)
+6.15 Anio               Número     (indexada)
+6.16 Sitio              Texto      (indexada)
+6.17 TipoPlan           Texto      (Real, Inicial) (indexada)
+
+
+=====================================================================
+7. DATASUMMARY1
+=====================================================================
+7.1 [EXISTE] (vienen del Summary / procesos01)
+    Title, SetName, VCR, Field, Rank, Season, GenGen, Greenhouse, Nursery, PEA   -> Texto
+    Crop, CropFamily, Status, MCT, Program, TrialIntent, Generation,
+    OperationType, WorkflowType                                                   -> Opción
+    PlantsRequired, PlantsTransplanted                                            -> Número
+    EarliestStartDate, LatestStartDate                                            -> Fecha
+    SowingMaleReal, SowingFemReal, TissuePreReal, FingerprintTissueReal,
+    TransplantReal, TissuePostReal, PolStartReal, PolEndReal, MiniprintReal,
+    HarvestFirstReal, HarvestLastReal, ProcessingReal, FingerprintSeedsReal,
+    ShippingReal, SPAReal                                                         -> Fecha
+
+7.2 [F2]
+    Key (Texto, título "Key Set"), SyncHash, FRNUM, SourceSet, HARVINS, Modulo,
+    Linea, HandOff, GPS, NurseFate, ShipTo                                        -> Texto
+    CamposExtra, Remarks                                                          -> Nota
+    EnExcel, StatusManual                                                         -> Sí/No
+    IDOrigen, GermPct, Attempts, FNSC, FruitCount, PlantsToHarvest, AreaM2,
+    GrSemilla, GermcountPct, Successes                                            -> Número
+    FechaSync, SowingPlan, CompositeSampling, PostHarvFinish, MASSampling,
+    MASShipment, MASResults, MASSelection, SowingDateHO, PIPAA, ReciboUVG,
+    EnvioToBRFV, ReciboToBRFV, FPPO, GermcountDate                                -> Fecha
+    Mapped (Yes, No), ToBRFVResult2                                               -> Opción
+
+    OJO: el Flujo 2 NO crea una columna [F2] si ya existe otra con el mismo TÍTULO.
+    Ejemplo: si tu lista ya tenía "Source set/Factura" con otro nombre interno,
+    el flujo no crea SourceSet y la app no la encuentra. Ver punto 10.
+
+
+=====================================================================
+8. SOLICITUDESPA1
+=====================================================================
+8.1 [EXISTE] (procesos01)
+    Title, Actividad, SetName, Crop, Program, Generation, MCT, Trial_Intent,
+    OperationType, VCR, Field, PEA, Area, Season, 'Requested Date', SourceSets,
+    Comment, Estatus, FechaSolicitud, BOA, BOAEmail, Prioridad, RequestTypes,
+    'Forcast ID', Plates, Packets, Net_Weight, SHIP_TO_LOCATION,
+    IdColectaOrigen, Request_ID
+8.2 [F2]
+    NoSolicitud   Texto (indexada)
+    SetID         Número (indexada)
+
+
+=====================================================================
+9. EXPORT-IMPORT   [EXISTE] (procesos01)
+=====================================================================
+    Title, Actividad, Request_ID, SET, CROP (Opción), Program, TrialIntent,
+    OperationType, VCR, Field, PEA, Season, Rank, Greenhouse, Transplantedplants,
+    PACKETS, Packets, Net_Weight, SHIP_TO_LOCATION, 'Forcast ID', BOA,
+    Prioridad, Treatment (Opción)
+
+
+=====================================================================
+10. CÓMO SABER EXACTAMENTE QUÉ FALTA (recomendado)
+=====================================================================
+10.1 Abre esta dirección en el navegador (todo en una línea; cambia la parte del
+     sitio si tu dirección es otra):
+
+https://bayergroup.sharepoint.com/sites/Proyecto-usuarios/_api/web/lists?$select=Title,Fields/InternalName,Fields/Title,Fields/TypeAsString&$expand=Fields&$filter=Hidden eq false and BaseTemplate eq 100
+
+10.2 Aparece un texto largo (XML) con TODAS las listas y sus columnas.
+10.3 Ctrl+S -> guárdalo como Esquema.xml (o Ctrl+A, Ctrl+C y pégalo en un .txt).
+10.4 Adjúntamelo aquí.
+10.5 Con eso te digo columna por columna qué falta, qué tiene otro nombre
+     y, si hace falta, ajusto la app a tus nombres reales en vez de crear duplicados.
+
+
+=====================================================================
+11. VOLVER A CORRER EL FLUJO 2 CON LAS DEFINICIONES NUEVAS
+=====================================================================
+11.1 Abre el Flujo 2 -> acción Definiciones -> borra todo el contenido de Entradas.
+11.2 Pega el Definiciones_Listas.json NUEVO (ahora trae PLN_VCR, PLN_Ciclos,
+     PLN_Asignacion y PLN_Config completas).
+11.3 Guardar -> Ejecutar.
+11.4 Solo crea lo que falta. No toca lo que ya existe ni duplica datos.
+11.5 En Resultado verás cuántas columnas nuevas recibió cada lista.
